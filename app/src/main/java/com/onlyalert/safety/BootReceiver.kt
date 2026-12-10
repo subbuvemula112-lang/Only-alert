@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import androidx.core.content.ContextCompat
 
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -11,7 +12,7 @@ class BootReceiver : BroadcastReceiver() {
             val sIntent = Intent(context, OnlyAlertForegroundService::class.java)
             try {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    context.startForegroundService(sIntent)
+                    ContextCompat.startForegroundService(context, sIntent)
                 } else {
                     context.startService(sIntent)
                 }
