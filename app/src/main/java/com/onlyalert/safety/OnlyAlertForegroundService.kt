@@ -20,7 +20,9 @@ import kotlin.math.sqrt
 
 class OnlyAlertForegroundService : Service(), SensorEventListener {
     private var sensorManager: SensorManager? = null
-    private var lastShakeTime = 0L
+    private var lastTriggerTime = 0L
+    private var firstShakeTime = 0L
+    private var shakeCount = 0
 
     override fun onCreate() {
         super.onCreate()
@@ -64,9 +66,19 @@ class OnlyAlertForegroundService : Service(), SensorEventListener {
         val z = event.values[2]
         val g = sqrt(x * x + y * y + z * z) / SensorManager.GRAVITY_EARTH
         val now = System.currentTimeMillis()
-        if (g > 3.2f && now - lastShakeTime > 5000L) {
-            lastShakeTime = now
-            triggerBackgroundSos()
+
+        if (g > 4.0f) {
+            if (now - firstShakeTime > 1500L) {
+                shakeCount = 1
+                firstShakeTime = now
+            } else if (now - firstShakeTime > 200L) {
+                shakeCount++
+                if (shakeCount >= 2 && now - lastTriggerTime > 8000L) {
+                    lastTriggerTime = now
+                    shakeCount = 0
+                    triggerBackgroundSos()
+                }
+            }
         }
     }
 
